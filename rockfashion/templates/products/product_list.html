@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Products - RockFashion{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="margin-top: 140px;">
+    <h2 class="section-title mb-4">All Products</h2>
+    
+    <div class="row">
+        {% for product in products %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="shoe-card">
+                {% if product.discount_price %}
+                <span class="badge bg-danger">{{ product.discount_percentage }}% OFF</span>
+                {% endif %}
+                
+                <button class="wishlist-btn" data-product-id="{{ product.id }}">
+                    <i class="fas fa-heart"></i>
+                </button>
+                
+                <div class="shoe-card-img">
+                    <img src="{{ product.get_image_url }}" alt="{{ product.name }}">
+                </div>
+                
+                <div class="shoe-card-body">
+                    <h5 class="shoe-card-title">{{ product.name }}</h5>
+                    
+                    <div class="product-rating">
+                        <div class="rating-stars">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= product.rating %}
+                                <i class="fas fa-star"></i>
+                                {% else %}
+                                <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="rating-count">({{ product.review_count }})</span>
+                    </div>
+                    
+                    <p class="shoe-card-text">{{ product.description|truncatewords:15 }}</p>
+                    
+                    <div class="shoe-card-price">
+                        {% if product.discount_price %}
+                            ৳{{ product.discount_price }} <del>৳{{ product.price }}</del>
+                        {% else %}
+                            ৳{{ product.price }}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="product-stock stock-{{ product.get_stock_status }}">
+                        <i class="fas fa-check-circle"></i> 
+                        {% if product.stock_quantity > 10 %}
+                            In Stock
+                        {% elif product.stock_quantity > 0 %}
+                            Low Stock
+                        {% else %}
+                            Out of Stock
+                        {% endif %}
+                    </div>
+                    
+                    <a href="{% url 'product_detail' product.slug %}" class="btn btn-shoe">View Details</a>
+                    <button class="btn btn-outline-primary mt-2 add-to-cart-btn" data-product-slug="{{ product.slug }}">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p>No products found</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

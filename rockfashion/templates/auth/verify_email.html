@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Email - RockFashion{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="margin-top: 140px;">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body p-5 text-center">
+                    <i class="fas fa-envelope fa-4x text-primary mb-4"></i>
+                    <h2 class="mb-4">Verify Your Email</h2>
+                    <p class="text-muted mb-4">
+                        We've sent a 6-digit verification code to <strong>{{ user.email }}</strong>
+                    </p>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <input type="text" class="form-control form-control-lg text-center" 
+                                   id="code" name="code" placeholder="Enter 6-digit code" 
+                                   maxlength="6" pattern="[0-9]{6}" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Verify Email</button>
+                    </form>
+                    
+                    <p class="mt-3">
+                        Didn't receive the code? 
+                        <a href="#" id="resendCode" data-user-id="{{ user.id }}">Resend Code</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('resendCode')?.addEventListener('click', async function(e) {
+    e.preventDefault();
+    const userId = this.getAttribute('data-user-id');
+    
+    try {
+        const response = await fetch(`/resend-verification/${userId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken
+            }
+        });
+        
+        const data = await response.json();
+        alert(data.message);
+    } catch (error) {
+        alert('Error sending code');
+    }
+});
+</script>
+{% endblock %}

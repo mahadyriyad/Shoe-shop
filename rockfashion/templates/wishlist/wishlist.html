@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Wishlist - RockFashion{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="margin-top: 140px;">
+    <h2 class="mb-4">My Wishlist</h2>
+    
+    {% if wishlist_items %}
+    <div class="row">
+        {% for item in wishlist_items %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="shoe-card">
+                <button class="wishlist-btn active" data-product-id="{{ item.product.id }}">
+                    <i class="fas fa-heart"></i>
+                </button>
+                
+                <div class="shoe-card-img">
+                    <img src="{{ item.product.get_image_url }}" alt="{{ item.product.name }}">
+                </div>
+                
+                <div class="shoe-card-body">
+                    <h5 class="shoe-card-title">{{ item.product.name }}</h5>
+                    <div class="shoe-card-price">
+                        {% if item.product.discount_price %}
+                            ৳{{ item.product.discount_price }} <del>৳{{ item.product.price }}</del>
+                        {% else %}
+                            ৳{{ item.product.price }}
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'product_detail' item.product.slug %}" class="btn btn-shoe">View Details</a>
+                    <button class="btn btn-outline-primary mt-2 add-to-cart-btn" data-product-slug="{{ item.product.slug }}">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-heart fa-5x text-muted mb-4"></i>
+        <h3>Your wishlist is empty</h3>
+        <p class="text-muted">Save your favorite products here!</p>
+        <a href="{% url 'product_list' %}" class="btn btn-primary">Shop Now</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

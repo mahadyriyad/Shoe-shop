@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - RockFashion{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="margin-top: 140px;">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="product-details-image">
+                <img src="{{ product.get_image_url }}" alt="{{ product.name }}" class="img-fluid rounded">
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <h2>{{ product.name }}</h2>
+            
+            <div class="product-rating mb-3">
+                <div class="rating-stars">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= product.rating %}
+                        <i class="fas fa-star"></i>
+                        {% else %}
+                        <i class="far fa-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <span class="rating-count">({{ product.review_count }} reviews)</span>
+            </div>
+            
+            <div class="product-details-price mb-3">
+                {% if product.discount_price %}
+                    <h3 class="text-primary">৳{{ product.discount_price }} <del class="text-muted">৳{{ product.price }}</del></h3>
+                    <span class="badge bg-danger">Save {{ product.discount_percentage }}%</span>
+                {% else %}
+                    <h3 class="text-primary">৳{{ product.price }}</h3>
+                {% endif %}
+            </div>
+            
+            <p class="product-details-description">{{ product.description }}</p>
+            
+            <div class="product-stock stock-{{ product.get_stock_status }} mb-3">
+                <i class="fas fa-check-circle"></i> 
+                {% if product.stock_quantity > 10 %}
+                    In Stock
+                {% elif product.stock_quantity > 0 %}
+                    Low Stock ({{ product.stock_quantity }} left)
+                {% else %}
+                    Out of Stock
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Quantity:</label>
+                <input type="number" class="form-control" style="width: 100px;" id="quantity" value="1" min="1" max="{{ product.stock_quantity }}">
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary add-to-cart-btn" data-product-slug="{{ product.slug }}">
+                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                </button>
+                <button class="btn btn-outline-primary wishlist-btn" data-product-id="{{ product.id }}">
+                    <i class="fas fa-heart"></i> Add to Wishlist
+                </button>
+            </div>
+            
+            <div class="product-details-meta mt-4">
+                <div class="product-details-meta-item">
+                    <span class="product-details-meta-label">SKU:</span>
+                    <span>{{ product.sku }}</span>
+                </div>
+                <div class="product-details-meta-item">
+                    <span class="product-details-meta-label">Category:</span>
+                    <span>{{ product.category.name }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="mt-5">
+        <h3 class="section-title">Related Products</h3>
+        <div class="row">
+            {% for related in related_products %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="shoe-card">
+                    <div class="shoe-card-img">
+                        <img src="{{ related.get_image_url }}" alt="{{ related.name }}">
+                    </div>
+                    <div class="shoe-card-body">
+                        <h5 class="shoe-card-title">{{ related.name }}</h5>
+                        <div class="shoe-card-price">৳{{ related.get_display_price }}</div>
+                        <a href="{% url 'product_detail' related.slug %}" class="btn btn-shoe btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

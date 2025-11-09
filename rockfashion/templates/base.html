@@ -1,0 +1,417 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RockFashion - Premium Shoe Store{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Ionicons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container" style="position: fixed; top: 80px; right: 20px; z-index: 9999; min-width: 300px;">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Top Navbar -->
+    <nav class="navbar-top fixed-top">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <!-- Logo -->
+                <a class="navbar-brand" href="{% url 'index' %}">Rock<span>Fashion</span></a>
+                
+                <!-- Search Bar -->
+                <div class="search-container">
+                    <form action="{% url 'search' %}" method="GET">
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Search shoes..." name="q" id="searchInput">
+                            <button class="btn btn-outline-primary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Right Side Icons -->
+                <div class="d-flex align-items-center">
+                    <!-- Dark Mode Toggle -->
+                    <button class="btn btn-outline-secondary me-2 dark-mode-toggle" id="darkModeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <!-- Wishlist -->
+                    <a href="{% url 'wishlist' %}" class="btn btn-outline-primary me-2" id="wishlistBtn">
+                        <i class="fas fa-heart"></i> <span class="badge bg-secondary" id="wishlistCount">{{ wishlist_count }}</span>
+                    </a>
+                    
+                    <!-- Cart -->
+                    <button class="btn btn-outline-primary me-2" id="cartBtn">
+                        <i class="fas fa-shopping-cart"></i> <span class="badge bg-secondary" id="cartCount">{{ cart_count }}</span>
+                    </button>
+                    
+                    <!-- User Account Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            {% if user.is_authenticated %}
+                                <li><a class="dropdown-item" href="{% url 'profile' %}">My Account</a></li>
+                                <li><a class="dropdown-item" href="{% url 'order_list' %}">My Orders</a></li>
+                                <li><a class="dropdown-item" href="{% url 'wishlist' %}">Wishlist</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                            {% else %}
+                                <li><a class="dropdown-item" href="{% url 'login' %}">Login</a></li>
+                                <li><a class="dropdown-item" href="{% url 'register' %}">Register</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Second Navigation Bar - Updated -->
+    <nav class="navbar-second fixed-top" id="secondNavbar">
+        <div class="container">
+            <ul class="nav nav-pills">
+                <li class="nav-item active">
+                    <a class="nav-link" href="{% url 'index' %}">
+                        <ion-icon name="home-outline"></ion-icon>
+                        <span class="nav-text">Home</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'product_list' %}?gender=M">
+                        <ion-icon name="man-outline"></ion-icon>
+                        <span class="nav-text">Men</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'product_list' %}?gender=F">
+                        <ion-icon name="woman-outline"></ion-icon>
+                        <span class="nav-text">Women</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'product_list' %}?gender=K">
+                        <ion-icon name="happy-outline"></ion-icon>
+                        <span class="nav-text">Kids</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'product_list' %}?gender=E">
+                        <ion-icon name="accessibility-outline"></ion-icon>
+                        <span class="nav-text">Elderly</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'product_list' %}">
+                        <ion-icon name="grid-outline"></ion-icon>
+                        <span class="nav-text">All Products</span>
+                    </a>
+                </li>
+                <div id="marker"></div>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    {% block content %}
+    {% endblock %}
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5>RockFashion</h5>
+                    <p>Your one-stop destination for premium footwear. We offer the latest trends in shoes for men, women, kids, and elderly.</p>
+                    <div class="social-links mt-4">
+                        <a href="#" class="text-light me-3"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'index' %}">Home</a></li>
+                        <li><a href="{% url 'product_list' %}">Products</a></li>
+                        <li><a href="{% url 'cart' %}">Cart</a></li>
+                        <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5>Categories</h5>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'product_list' %}?gender=M">Men's Shoes</a></li>
+                        <li><a href="{% url 'product_list' %}?gender=F">Women's Shoes</a></li>
+                        <li><a href="{% url 'product_list' %}?gender=K">Kids' Shoes</a></li>
+                        <li><a href="{% url 'product_list' %}?gender=E">Elderly Shoes</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5>Contact Us</h5>
+                    <p><i class="fas fa-map-marker-alt me-2"></i> 123 Shoe Street, Cumilla, Bangladesh</p>
+                    <p><i class="fas fa-phone me-2"></i> +880 1927740396</p>
+                    <p><i class="fas fa-envelope me-2"></i>mahadyriyad@gmail.com</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p class="mb-0">&copy; 2025 RockFashion. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Shopping Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4>Shopping Cart</h4>
+            <button class="btn-close" id="closeCart"></button>
+        </div>
+        <div id="cartItems">
+            {% if cart and cart.items.all %}
+                {% for item in cart.items.all %}
+                <div class="d-flex align-items-center mb-3">
+                    <img src="{{ item.product.get_image_url }}" alt="{{ item.product.name }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px;">
+                    <div class="ms-3 flex-grow-1">
+                        <h6 class="mb-0">{{ item.product.name }}</h6>
+                        <p class="mb-0">৳{{ item.product.get_display_price }} x {{ item.quantity }}</p>
+                    </div>
+                    <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-sm btn-outline-danger">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-center">Your cart is empty</p>
+            {% endif %}
+        </div>
+        
+        <div class="mt-auto">
+            <div class="d-flex justify-content-between mb-3">
+                <strong>Total:</strong>
+                <strong id="cartTotal">৳{{ cart.get_total|default:"0.00" }}</strong>
+            </div>
+            <a href="{% url 'checkout' %}" class="btn btn-primary w-100" id="checkoutBtn">Proceed to Checkout</a>
+        </div>
+    </div>
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+
+        // Second Navbar Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const secondNavbar = document.getElementById('secondNavbar');
+            let lastScrollTop = 0;
+            
+            // Hide navbar on scroll down, show on scroll up
+            window.addEventListener('scroll', function() {
+                let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                
+                if (scrollTop > lastScrollTop && scrollTop > 100) {
+                    // Scrolling down
+                    secondNavbar.style.transform = 'translateY(-100%)';
+                } else {
+                    // Scrolling up
+                    secondNavbar.style.transform = 'translateY(0)';
+                }
+                
+                lastScrollTop = scrollTop;
+            });
+            
+            // Handle active state and text display
+            const navItems = document.querySelectorAll('.navbar-second .nav-item');
+            const marker = document.getElementById('marker');
+            
+            function moveIndicator(element) {
+                if (marker && window.innerWidth > 767) {
+                    marker.style.left = element.offsetLeft + 'px';
+                    marker.style.width = element.offsetWidth + 'px';
+                }
+            }
+            
+            // Initialize marker position for active item
+            const activeItem = document.querySelector('.navbar-second .nav-item.active');
+            if (activeItem && marker) {
+                moveIndicator(activeItem);
+            }
+            
+            // Handle click events
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    // Remove active class from all items
+                    navItems.forEach(navItem => navItem.classList.remove('active'));
+                    
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Move marker to clicked item
+                    moveIndicator(this);
+                    
+                    // Show text for clicked item
+                    const navText = this.querySelector('.nav-text');
+                    if (navText) {
+                        // Hide all other text spans
+                        document.querySelectorAll('.nav-text').forEach(text => {
+                            text.style.display = 'none';
+                        });
+                        
+                        // Show text for clicked item
+                        navText.style.display = 'block';
+                        
+                        // Hide text after 2 seconds
+                        setTimeout(() => {
+                            navText.style.display = 'none';
+                        }, 2000);
+                    }
+                });
+                
+                // Show text on hover for desktop
+                if (window.innerWidth > 767) {
+                    item.addEventListener('mouseenter', function() {
+                        const navText = this.querySelector('.nav-text');
+                        if (navText) {
+                            navText.style.display = 'block';
+                        }
+                    });
+                    
+                    item.addEventListener('mouseleave', function() {
+                        const navText = this.querySelector('.nav-text');
+                        if (navText && !this.classList.contains('active')) {
+                            navText.style.display = 'none';
+                        }
+                    });
+                }
+            });
+            
+            // Set active nav based on current URL
+            function setActiveNav() {
+                const currentUrl = window.location.href;
+                navItems.forEach(item => {
+                    const link = item.querySelector('a');
+                    if (link) {
+                        const href = link.getAttribute('href');
+                        if (currentUrl.includes(href) && href !== '{% url "index" %}') {
+                            navItems.forEach(navItem => navItem.classList.remove('active'));
+                            item.classList.add('active');
+                            moveIndicator(item);
+                        } else if (href === '{% url "index" %}' && (currentUrl.endsWith('/') || currentUrl.includes('index'))) {
+                            navItems.forEach(navItem => navItem.classList.remove('active'));
+                            item.classList.add('active');
+                            moveIndicator(item);
+                        }
+                    }
+                });
+            }
+            
+            setActiveNav();
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth <= 767) {
+                    // Show all text on mobile
+                    document.querySelectorAll('.nav-text').forEach(text => {
+                        text.style.display = 'block';
+                    });
+                    
+                    if (marker) {
+                        marker.style.display = 'none';
+                    }
+                } else {
+                    // Hide all text except active on desktop
+                    document.querySelectorAll('.nav-text').forEach(text => {
+                        text.style.display = 'none';
+                    });
+                    
+                    const activeText = document.querySelector('.navbar-second .nav-item.active .nav-text');
+                    if (activeText) {
+                        activeText.style.display = 'block';
+                    }
+                    
+                    if (marker) {
+                        marker.style.display = 'block';
+                        const activeItem = document.querySelector('.navbar-second .nav-item.active');
+                        if (activeItem) {
+                            moveIndicator(activeItem);
+                        }
+                    }
+                }
+            });
+            
+            // Initialize based on screen size
+            if (window.innerWidth <= 767) {
+                document.querySelectorAll('.nav-text').forEach(text => {
+                    text.style.display = 'block';
+                });
+                
+                if (marker) {
+                    marker.style.display = 'none';
+                }
+            } else {
+                document.querySelectorAll('.nav-text').forEach(text => {
+                    text.style.display = 'none';
+                });
+                
+                const activeText = document.querySelector('.navbar-second .nav-item.active .nav-text');
+                if (activeText) {
+                    activeText.style.display = 'block';
+                }
+            }
+        });
+    </script>
+
+    <!-- Custom JavaScript -->
+    <script src="{% static 'js/script.js' %}"></script>
+    
+    <!-- CSRF Token for AJAX -->
+    <script>
+        const csrftoken = '{{ csrf_token }}';
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
